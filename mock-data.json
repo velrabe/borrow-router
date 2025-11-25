@@ -1,0 +1,201 @@
+{
+  "dashboard": {
+    "tvl": 284000000,
+    "markets": 24,
+    "protocols": 4,
+    "avgBorrowApr": 0.041,
+    "avgSupplyApr": 0.027
+  },
+  "howItWorks": [
+    {
+      "title": "Supply assets",
+      "copy": "Deposit collateral into the router once and access every supported market."
+    },
+    {
+      "title": "Activate collateral",
+      "copy": "Toggle supplied assets as collateral to unlock borrow power across chains."
+    },
+    {
+      "title": "Borrow optimally",
+      "copy": "We route each borrow through the cheapest liquidity mix automatically."
+    }
+  ],
+  "markets": {
+    "supply": [
+      {
+        "symbol": "ETH",
+        "name": "Ethereum",
+        "apr": 0.0325,
+        "liquidity": 48000000,
+        "collateral": true,
+        "icon": "./crypto/assets/eth.svg"
+      },
+      {
+        "symbol": "wstETH",
+        "name": "Wrapped stETH",
+        "apr": 0.0284,
+        "liquidity": 22000000,
+        "collateral": true,
+        "icon": "./crypto/assets/steth.svg"
+      },
+      {
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "apr": 0.0205,
+        "liquidity": 120000000,
+        "collateral": false,
+        "icon": "./crypto/assets/usdc.svg"
+      },
+      {
+        "symbol": "sDAI",
+        "name": "Savings DAI",
+        "apr": 0.0211,
+        "liquidity": 39000000,
+        "collateral": false,
+        "icon": "./crypto/assets/sdai.svg"
+      }
+    ],
+    "borrow": [
+      {
+        "symbol": "USDC",
+        "name": "USD Coin",
+        "apr": 0.041,
+        "available": 90000000,
+        "icon": "./crypto/assets/usdc.svg"
+      },
+      {
+        "symbol": "DAI",
+        "name": "Dai",
+        "apr": 0.0395,
+        "available": 60000000,
+        "icon": "./crypto/assets/sdai.svg"
+      },
+      {
+        "symbol": "USDT",
+        "name": "Tether",
+        "apr": 0.0425,
+        "available": 45000000,
+        "icon": "./crypto/assets/usdt.png"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "type": "collateral",
+      "icon": "./crypto/assets/eth.svg",
+      "priceUsd": 3500,
+      "liquidationThreshold": 0.78
+    },
+    {
+      "symbol": "wstETH",
+      "name": "Wrapped stETH",
+      "type": "collateral",
+      "icon": "./crypto/assets/steth.svg",
+      "priceUsd": 3600,
+      "liquidationThreshold": 0.8
+    },
+    {
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "type": "borrow",
+      "icon": "./crypto/assets/usdc.svg",
+      "priceUsd": 1
+    },
+    {
+      "symbol": "sDAI",
+      "name": "Savings DAI",
+      "type": "borrow",
+      "icon": "./crypto/assets/sdai.svg",
+      "priceUsd": 1
+    },
+    {
+      "symbol": "DAI",
+      "name": "Dai",
+      "type": "borrow",
+      "icon": "./crypto/assets/placeholder.svg",
+      "priceUsd": 1
+    },
+    {
+      "symbol": "USDT",
+      "name": "Tether",
+      "type": "borrow",
+      "icon": "./crypto/assets/usdt.png",
+      "priceUsd": 1
+    }
+  ],
+  "protocols": [
+    {
+      "id": "aave",
+      "name": "Aave v3",
+      "borrowApy": 0.034,
+      "supplyApy": 0.028,
+      "icon": "./crypto/protocols/aave.svg"
+    },
+    {
+      "id": "morpho",
+      "name": "Morpho Blue",
+      "borrowApy": 0.032,
+      "supplyApy": 0.03,
+      "icon": "./crypto/protocols/morpho.svg"
+    },
+    {
+      "id": "compound",
+      "name": "Compound v3",
+      "borrowApy": 0.036,
+      "supplyApy": 0.031,
+      "icon": "./crypto/protocols/compound.svg"
+    },
+    {
+      "id": "spark",
+      "name": "Spark Lend",
+      "borrowApy": 0.035,
+      "supplyApy": 0.033,
+      "icon": "./crypto/protocols/spark.svg"
+    }
+  ],
+  "routePresets": {
+    "borrow": {
+      "1": [
+        { "protocol": "aave", "pct": 100 }
+      ],
+      "10": [
+        { "protocol": "aave", "pct": 60 },
+        { "protocol": "morpho", "pct": 40 }
+      ],
+      "100": [
+        { "protocol": "aave", "pct": 40 },
+        { "protocol": "morpho", "pct": 35 },
+        { "protocol": "compound", "pct": 25 }
+      ],
+      "1000": [
+        { "protocol": "aave", "pct": 30 },
+        { "protocol": "morpho", "pct": 30 },
+        { "protocol": "compound", "pct": 20 },
+        { "protocol": "spark", "pct": 20 }
+      ]
+    },
+    "supply": {
+      "1": [
+        { "protocol": "morpho", "pct": 100 }
+      ],
+      "10": [
+        { "protocol": "morpho", "pct": 70 },
+        { "protocol": "aave", "pct": 30 }
+      ],
+      "100": [
+        { "protocol": "morpho", "pct": 45 },
+        { "protocol": "aave", "pct": 30 },
+        { "protocol": "spark", "pct": 25 }
+      ],
+      "1000": [
+        { "protocol": "spark", "pct": 35 },
+        { "protocol": "morpho", "pct": 30 },
+        { "protocol": "aave", "pct": 20 },
+        { "protocol": "compound", "pct": 15 }
+      ]
+    }
+  }
+}
+

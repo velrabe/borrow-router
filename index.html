@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Borrow Router · Prototype</title>
+    <link rel="preload" href="./mock-data.json" as="fetch" crossorigin="anonymous" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <span>borrow router</span>
+      </div>
+      <nav class="main-nav">
+        <button class="nav-link active" data-section="markets">Markets</button>
+        <button class="nav-link" data-section="portfolio">My Portfolio</button>
+        <button class="nav-link" data-section="howitworks">How it works</button>
+      </nav>
+      <div class="actions">
+        <button id="connectWallet" class="button primary" type="button">
+          Connect Wallet
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Markets -->
+      <section id="markets" class="markets-section active">
+        <!-- Protocol Overview Card -->
+        <div class="panel">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Protocol overview</p>
+            </div>
+          </header>
+          <div class="metric-grid" id="protocolOverviewMetrics"></div>
+        </div>
+
+        <!-- Supply & Borrow Card -->
+        <div class="panel">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Markets</p>
+              <h2>Supply &amp; Borrow opportunities</h2>
+            </div>
+          </header>
+          <div class="tab-header" role="tablist">
+            <button class="market-tab active" data-market-tab="supply">Supply</button>
+            <button class="market-tab" data-market-tab="borrow">Borrow</button>
+          </div>
+          <div id="supplyMarket" class="market-table"></div>
+          <div id="borrowMarket" class="market-table hidden"></div>
+          <p class="muted" id="borrowDisabledNote"></p>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="howitworks" class="panel">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2>Borrow Router • Unified lending liquidity</h2>
+            <p class="muted">
+              Smart routing highlights and a quick start guide. Always visible even without a connected wallet.
+            </p>
+          </div>
+        </header>
+        <section class="how-it-works">
+          <h2>How it works</h2>
+          <div class="steps" id="howItWorks"></div>
+        </section>
+        <div class="cta-block">
+          <div>
+            <h3>Ready to route capital?</h3>
+            <p class="muted">
+              Jump straight into the live markets to inspect supply &amp; borrow opportunities.
+            </p>
+          </div>
+          <button class="button primary" data-section-jump="markets">Explore markets →</button>
+        </div>
+      </section>
+
+      <!-- Portfolio -->
+      <section id="portfolio" class="panel">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow">Your positions</p>
+            <h2>Portfolio overview</h2>
+            <p class="muted">
+              Aggregates supply, borrow, routing breakdowns and health factor for the connected wallet.
+            </p>
+          </div>
+        </header>
+        <div class="summary-grid" id="portfolioSummary"></div>
+        <div class="portfolio-columns">
+          <div>
+            <div class="column-header">
+              <h3>Supply assets</h3>
+              <span class="muted" id="supplyCount">0 assets</span>
+            </div>
+            <div id="portfolioSupply" class="portfolio-list"></div>
+          </div>
+          <div>
+            <div class="column-header">
+              <h3>Borrow assets</h3>
+              <span class="muted" id="borrowCount">0 assets</span>
+            </div>
+            <div id="portfolioBorrow" class="portfolio-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Supply modal -->
+    <div id="depositModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close="deposit"></div>
+      <div class="modal-panel" role="dialog" aria-modal="true">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow" id="depositAssetTitle">Deposit Asset</p>
+          </div>
+          <button class="button ghost" id="depositClose" type="button">✕</button>
+        </header>
+        <div class="modal-body">
+          <p class="muted" id="depositBalance">Wallet balance: —</p>
+          <label>
+            Amount
+            <div class="amount-input-wrapper">
+              <div class="input-with-toggle">
+                <input
+                  type="number"
+                  min="0.0001"
+                  step="0.0001"
+                  id="depositAmount"
+                  placeholder="Enter amount"
+                />
+                <div class="unit-toggle-inline">
+                  <button type="button" class="unit-toggle-btn active" data-unit="asset" id="depositUnitAsset">Asset</button>
+                  <button type="button" class="unit-toggle-btn" data-unit="usd" id="depositUnitUsd">USD</button>
+                </div>
+              </div>
+              <div class="amount-input-actions">
+                <button type="button" class="button ghost" id="depositMax" style="font-size: 0.85rem; padding: 4px 12px;">Max</button>
+              </div>
+              <div class="amount-conversion" id="depositConversion"></div>
+            </div>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="depositUseAsCollateral" />
+            <span>Use as collateral</span>
+          </label>
+          <button class="button primary" id="depositConfirm">Deposit</button>
+          <p class="muted" id="depositStatus"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Borrow modal -->
+    <div id="borrowModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close="borrow"></div>
+      <div class="modal-panel borrow-panel" role="dialog" aria-modal="true">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow" id="borrowAssetTitle">Borrow asset</p>
+          </div>
+          <button class="button ghost" id="borrowClose" type="button">✕</button>
+        </header>
+        <div class="modal-body borrow-body">
+          <section>
+            <h4>Collateral overview</h4>
+            <div id="borrowCollateralInfo" class="collateral-info"></div>
+          </section>
+          <section>
+            <label>
+              Borrow amount
+              <div class="amount-input-wrapper">
+                <div class="input-with-toggle">
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    id="borrowAmountInput"
+                    placeholder="0.00"
+                  />
+                  <div class="unit-toggle-inline">
+                    <button type="button" class="unit-toggle-btn active" data-unit="asset" id="borrowUnitAsset">Asset</button>
+                    <button type="button" class="unit-toggle-btn" data-unit="usd" id="borrowUnitUsd">USD</button>
+                  </div>
+                </div>
+                <div class="amount-input-actions">
+                  <button type="button" class="button ghost" id="borrowMax" style="font-size: 0.85rem; padding: 4px 12px;">Max</button>
+                </div>
+                <div class="amount-conversion" id="borrowConversion"></div>
+              </div>
+            </label>
+          </section>
+          <section>
+            <h4>Optimal route</h4>
+            <div id="borrowRouteList" class="route-list"></div>
+          </section>
+          <section>
+            <div class="hf-pill" id="borrowHfPill">
+              <span id="borrowHfValue">—</span>
+              <span class="hf-label">Health Factor</span>
+              <div class="hf-breakdown" id="borrowHfBreakdown"></div>
+            </div>
+          </section>
+          <button class="button primary" id="borrowConfirm">Confirm borrow</button>
+          <p class="muted" id="borrowStatus"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Repay modal -->
+    <div id="repayModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close="repay"></div>
+      <div class="modal-panel" role="dialog" aria-modal="true">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow" id="repayAssetTitle">Repay</p>
+          </div>
+          <button class="button ghost" id="repayClose" type="button">✕</button>
+        </header>
+        <div class="modal-body">
+          <div class="repay-info">
+            <span class="muted">Current debt</span>
+            <strong id="repayCurrentDebt">—</strong>
+          </div>
+          <label>
+            Repay with
+            <div class="dropdown" data-dropdown="repay">
+              <input type="hidden" id="repayFromAsset" />
+              <button type="button" class="dropdown-toggle" id="repayAssetToggle">
+                <div class="token-pill">
+                  <img id="repayAssetIcon" src="./crypto/assets/eth.svg" alt="repay asset" />
+                  <span id="repayAssetLabel">Select asset</span>
+                </div>
+                <span class="dropdown-caret"></span>
+              </button>
+              <div class="dropdown-menu" id="repayAssetMenu"></div>
+            </div>
+          </label>
+          <label>
+            Amount
+            <div class="amount-input-wrapper">
+              <div class="input-with-toggle">
+                <input
+                  type="number"
+                  min="0.0001"
+                  step="0.0001"
+                  id="repayAmount"
+                  placeholder="Enter amount"
+                />
+                <div class="unit-toggle-inline">
+                  <button type="button" class="unit-toggle-btn active" data-unit="asset" id="repayUnitAsset">Asset</button>
+                  <button type="button" class="unit-toggle-btn" data-unit="usd" id="repayUnitUsd">USD</button>
+                </div>
+              </div>
+              <div class="amount-input-actions">
+                <button type="button" class="button ghost" id="repayMax" style="font-size: 0.85rem; padding: 4px 12px;">Max</button>
+              </div>
+              <div class="amount-conversion" id="repayConversion"></div>
+              <div class="amount-remaining" id="repayRemaining"></div>
+            </div>
+          </label>
+          <button class="button primary" id="repayConfirm">Repay</button>
+          <p class="muted" id="repayStatus"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Borrow Details Modal -->
+    <div id="borrowDetailsModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close="borrowDetails"></div>
+      <div class="modal-panel borrow-details-panel" role="dialog" aria-modal="true">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow" id="borrowDetailsTitle">Borrow details</p>
+          </div>
+          <button class="button ghost" id="borrowDetailsClose" type="button">✕</button>
+        </header>
+        <div class="modal-body">
+          <section id="borrowDetailsSummary"></section>
+          <section>
+            <h4>Borrow history</h4>
+            <div id="borrowDetailsHistory"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <div class="footer-left">
+        <button id="themeToggle" class="button ghost" type="button" aria-pressed="false">
+          Light
+        </button>
+        <button id="resetApp" class="button ghost" type="button">Reset all data</button>
+      </div>
+      <a href="https://github.com/velrabe/borrow-router" target="_blank" rel="noreferrer">
+        Repository
+      </a>
+    </footer>
+
+    <!-- Wallet Drawer -->
+    <div id="walletDrawer" class="drawer hidden" aria-hidden="true">
+      <div class="drawer-backdrop" data-close="drawer"></div>
+      <div class="drawer-panel">
+        <header class="drawer-header">
+          <h3>Wallet</h3>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="disconnectWallet" class="button ghost" type="button">Disconnect</button>
+            <button id="drawerClose" data-close="drawer" class="button ghost" type="button">✕</button>
+          </div>
+        </header>
+        <div class="wallet-content">
+          <div class="wallet-overview">
+            <div class="address-pill">
+              <span id="drawerAddress">—</span>
+              <button id="copyAddress" class="button ghost" type="button" title="Copy address">📋</button>
+            </div>
+            <strong id="walletTotal">$0.00</strong>
+          </div>
+          <ul class="wallet-balance-list" id="walletBalances"></ul>
+        </div>
+        <div class="topup-section">
+          <button id="openTopUp" class="button primary">Top up</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-up Modal -->
+    <div id="topUpModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close="topup"></div>
+      <div class="modal-panel">
+        <header class="modal-header">
+          <h3>Top up wallet</h3>
+          <button id="topUpClose" data-close="topup" class="button ghost" type="button">✕</button>
+        </header>
+        <form id="topUpForm" class="modal-form">
+          <label>
+            Asset
+            <div class="dropdown" data-dropdown="topup">
+              <input type="hidden" id="topUpAsset" />
+              <button type="button" class="dropdown-toggle" id="topUpAssetToggle">
+                <div class="token-pill">
+                  <img id="topUpAssetIcon" src="./crypto/assets/eth.svg" alt="asset" />
+                  <span id="topUpAssetLabel">Select asset</span>
+                </div>
+                <span class="dropdown-caret"></span>
+              </button>
+              <div class="dropdown-menu" id="topUpAssetMenu"></div>
+            </div>
+          </label>
+          <label>
+            Amount
+            <div class="amount-input-wrapper">
+              <div class="input-with-toggle">
+                <input id="topUpAmount" type="number" step="0.0001" min="0" placeholder="Enter amount" />
+                <div class="unit-toggle-inline">
+                  <button type="button" class="unit-toggle-btn active" data-unit="asset" id="topUpUnitAsset">Asset</button>
+                  <button type="button" class="unit-toggle-btn" data-unit="usd" id="topUpUnitUsd">USD</button>
+                </div>
+              </div>
+              <div class="amount-input-actions">
+                <button type="button" class="button ghost" id="topUpMax" style="font-size: 0.85rem; padding: 4px 12px;">Max</button>
+              </div>
+              <div class="amount-conversion" id="topUpConversion"></div>
+            </div>
+          </label>
+          <div id="topUpStatus" class="error-text hidden"></div>
+          <button type="submit" class="button primary">Confirm top-up</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
+
