@@ -564,17 +564,19 @@ function renderPortfolio() {
         return `
         <article class="portfolio-card" style="cursor: pointer;" data-borrow-details="${pos.symbol}">
           <header>
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
               <img src="${assetIcon}" alt="${pos.symbol}" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);" />
               <div>
                 <strong>${pos.symbol} Borrowed</strong>
                 <div class="muted">Total debt</div>
               </div>
             </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div class="pill" style="font-size: 0.85rem;">${(weightedApr * 100).toFixed(2)}% APR</div>
+              <div class="pill" style="font-size: 0.85rem;">HF ${hf === Infinity ? "∞" : hf.toFixed(2)}</div>
+            </div>
           </header>
           <p style="margin: 12px 0;"><strong>${pos.totalAmount.toFixed(2)} ${pos.symbol}</strong> · ${formatUsd(totalUsd)}</p>
-          <p class="muted" style="margin-bottom: 8px;">Weighted Borrow APR: <strong>${(weightedApr * 100).toFixed(2)}%</strong></p>
-          <p class="muted" style="margin-bottom: 16px;">Health Factor: <strong>${hf === Infinity ? "∞" : hf.toFixed(2)}</strong></p>
           
           <div style="margin: 16px 0;">
             <div class="rail" style="height: 4px; margin-bottom: 8px;">
@@ -591,7 +593,10 @@ function renderPortfolio() {
           </div>
           
           <div class="card-actions" style="margin-top: 16px;">
-            <button class="button ghost" data-repay="${pos.symbol}" ${pos.totalAmount <= 0 ? "disabled" : ""} onclick="event.stopPropagation();">
+            <button class="button ghost" data-about="${pos.symbol}">
+              About
+            </button>
+            <button class="button ghost" data-repay="${pos.symbol}" ${pos.totalAmount <= 0 ? "disabled" : ""}>
               Repay
             </button>
           </div>
@@ -606,6 +611,15 @@ function renderPortfolio() {
     card.addEventListener("click", (e) => {
       if (e.target.closest("button")) return;
       const symbol = card.dataset.borrowDetails;
+      openBorrowDetailsModal(symbol);
+    });
+  });
+
+  // Add click handlers for About buttons
+  borrowList.querySelectorAll("[data-about]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const symbol = btn.dataset.about;
       openBorrowDetailsModal(symbol);
     });
   });
